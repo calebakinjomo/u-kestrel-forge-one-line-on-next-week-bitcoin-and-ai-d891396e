@@ -70,7 +70,19 @@ function compose(): string {
   return `${opener} ${move} ${catalyst}, ${twist}.`;
 }
 
+// Gate: the entry must be exactly one sentence, 1–280 chars, and not
+// whitespace-only — fail loudly instead of writing a bad entry.
+function validateEntry(text: string): void {
+  if (!text.trim()) throw new Error("entry is empty or whitespace-only");
+  if (text.length < 1 || text.length > 280)
+    throw new Error(`entry length ${text.length} outside 1–280 chars`);
+  const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+  if (sentences.length !== 1)
+    throw new Error(`entry must be 1 sentence, found ${sentences.length}`);
+}
+
 const entry = compose();
+validateEntry(entry);
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", entry, "utf8");
 console.log(entry);
